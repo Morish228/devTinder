@@ -1,0 +1,34 @@
+🔹 Key Differences
+Feature  	    JS Object 	 JSON
+Type	        Object	     String format
+Quotes on keys	Optional	 Required (" ")
+Functions  	    Allowed	     Not allowed
+Undefined 	   Allowed	     Not allowed
+Usage	      Inside JS	      Data exchange (API)
+
+🔹 Conversion
+Object → JSON
+JSON.stringify(obj);
+
+JSON → Object
+
+JSON.parse(jsonString);
+
+
+👉 express.json() converts JSON string → JavaScript object
+it reads the json string, convert it into js oject and adds it back to the request 
+
+app.post("/signup",async (req,res)=>{
+    const obj = JSON.parse(JSON.stringify(req.body))
+    console.log(obj) this is wrong as req.body was not parsed so it gived Undefined
+
+
+    await user.find([{"filter1": "key"},{"filter2":"key2"}])
+    array of filter objects 
+
+    await user.findOne([{}])
+    gives only user (if multiple users with the filter)
+    It returns the first document MongoDB finds that matches the filter. (not the oldest user )
+
+    await user.find({})
+    gives all users (feed)
