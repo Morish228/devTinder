@@ -32,3 +32,8 @@ app.post("/signup",async (req,res)=>{
 
     await user.find({})
     gives all users (feed)
+
+compound index , order left to right 
+index 
+unique fields are already indexed
+indexing everything is not the right thing as write operation gets heavy and  more disk storage is required 

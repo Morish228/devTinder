@@ -1,73 +1,19 @@
 const express = require('express')
 const connectDB = require('./config/dataBase.js')
-const {User} = require('./models/user.model.js')
-const{validateRegister,validateLogin} = require('./utils/validation.js');
-const bcrypt = require("bcrypt")
+const cookieParser = require("cookie-parser")
+const authRouter = require('./routes/auth.routes.js')
+const profileRouter = require('./routes/profile.routes.js')
+const requestRouter = require('./routes/request.routes.js')
 
 const app   = express();
 connectDB();
 app.use(express.json()) 
-// sign up api
-app.post("/register",async(req , res)=>{
-    try {
-        const userdata =  req.body;
+app.use(cookieParser());
 
-        validateRegister(req);
 
-      
-        const {firstName,lastName,emailId,password} = userdata;
-        const passwordHash = await bcrypt.hash(password,10);
-        await User.create({firstName,lastName,emailId,password:passwordHash})
-
-  
-        return res.status(201).json({ // valid request something created 
-            success:true,
-            message:"user created ",
-            data:User
-        })
-        
-    } 
-    catch (error) {
-        return res.status(500).json({
-            success:false,
-
-            message:error.message
-        })
-        
-    }
-})
-// login api
-app.post("/login",async(req,res)=>{
-    try {
-        const userDetails = req.body;
-        const{emailId,password} = userDetails;
-        validateLogin(req)
-
-        const user = await User.findOne({emailId});
-        if(!user){
-            return res.status(404).json({
-                success:false,
-                message:"user not found"
-            })
-        }
-        const savedPassword = user.password;
-        const doesItMatch = await bcrypt.compare(password,savedPassword);
-        if(!doesItMatch){
-            return res.status(401).json({
-                success:false,
-                message:"invalid credentials"
-            })
-        }
-        return res.status(200).json({
-            success:true,
-            message:"logged in"
-        })}
-    catch (error) {
-        return res.status(500).json({
-            success:false,
-            message:error.message
-        })
-    } })
+app.use('/',authRouter)
+app.use('/',profileRouter)
+app.use('/',requestRouter)
 app.get("/users",async(req , res)=>{
     try {
         const users = await User.find({});
@@ -91,43 +37,37 @@ app.get("/users",async(req , res)=>{
         })
     }
 })
-
-app.patch("/users/:id",async(req,res)=>{
+// get user by userID
+app.get("/getuser/:userId",async(req,res)=>{
     try {
-        const userId = req.params.id;
-        const data = req.body;
-        const allowedUpdates = ["age","password","gender","skills"];
-    const shouldWeUpdate =     Object.keys(data).every( (k)=>{
-        //object.keys(data) -> arrays of keys
-        // .every means traversal on the array 
+        const userId = req.params.userId;
+        console.log(typeof(userId))
+        console.log(userId)
 
-           return  allowedUpdates.includes(k)
+     const targetUser =    await User.findById(userId)
+     if(!targetUser) {
+        return res.status (404).send({
+            success:false,
+            message:"no such user exist"
         })
-        if(shouldWeUpdate){
-           const updated =  await User.findByIdAndUpdate(userId,data,{new:true,runValidators:true})
-           if(!updated) return res.status(404).send({success:false,message:"no such user exist "})
-            return res.status(200).send({
-                success:true,
-                message:"user Updated",
-                data: updated
-            })
-            
-        }
-        else{
-             return res.status(400).json({
-        success: false,
-        message: "Invalid update fields"
-      });
-        }
+     }
+     return res.status(200).send({
+        success:true,
+        message:"user found",
+        data:targetUser
+     })
+        
     } catch (error) {
         return res.status(500).send({
             success:false,
             message:error.message
-            
         })
         
     }
 })
+// update the user 
+
+
 app.listen(3000 , ()=>{
     console.log("server is running on 6000")
 });

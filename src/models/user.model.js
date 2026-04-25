@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const validator = require('validator')
-
+const jwt = require("jsonwebtoken")
+const bcrypt = require("bcrypt")    
 
 const userSchema =new  mongoose.Schema({
 firstName: {
@@ -53,9 +54,22 @@ skills:{
     type:[String],
     default:["c language"]
 
+},
+sentReq:{
+    type:[String],
+    
 }
 },{
     timestamps:true
 })
+userSchema.methods.getJWT =  function (){
+    // user = this 
+    const token =   jwt.sign({userId:this._id},"key")
+
+    return token;
+}
+userSchema.methods.comparePassword = async function (password){
+   return  await bcrypt.compare(password,this.password);
+}
 const User = mongoose.model("User",userSchema);
 module.exports= {User}
