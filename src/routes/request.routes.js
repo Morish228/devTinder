@@ -64,7 +64,9 @@ requestRouter.post("/send/:status/:targetId",userAuth,async(req,res)=>{
 
         
     } catch (error) {
+        console.log(error)
         return res.status(501).json({
+            
             message:error.message
         })
     }
@@ -77,6 +79,7 @@ requestRouter.post("/review/:status/:requestID",userAuth,async(req,res)=>{
             console.log(user) // ye accept reject krega
             const statusReceived = req.params.status;
             const requestId = req.params.requestID;
+            console.log(statusReceived)
             const allowedStatus = ["accepted","rejected"];
             if(! allowedStatus.includes(statusReceived) ){
                return res.status(401).json({success:false,message:"send me a valid status "})

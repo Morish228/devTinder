@@ -6,10 +6,15 @@ const profileRouter = require('./routes/profile.routes.js')
 const requestRouter = require('./routes/request.routes.js')
 const userRouter = require('./routes/user.routes.js')
 const dns = require('dns');
+const cors = require("cors")
 dns.setDefaultResultOrder('ipv4first');
 
 const app   = express();
 connectDB();
+app.use(cors({
+  origin: "http://localhost:5173",
+  credentials: true
+}))
 app.use(express.json()) 
 app.use(cookieParser());
 

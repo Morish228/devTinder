@@ -7,9 +7,12 @@ profileRouter.get("/profile",userAuth,async(req,res)=>{
         
      
       const user =   req.user;
-        res.send(`this is the user ${user.firstName}`)
+       return res.status(201).json({
+            data:user
+        })
         
     } catch (error) {
+        console.log(error)
         return res.status(500).json({
             success:false,
             message:error.message
@@ -19,9 +22,10 @@ profileRouter.patch("/profile",userAuth,async(req,res)=>{
 
     
     try {
+        console.log("abhi aya")
         const userId = req.params.userId;
         const data = req.body;
-        const allowedUpdates = ["age","password","gender","skills"];
+        const allowedUpdates = ["age","password","gender","skills","firstName","avatarUrl"];
     const shouldWeUpdate =     Object.keys(data).every( (k)=>{
         //object.keys(data) -> arrays of keys
         // .every means traversal on the array 
