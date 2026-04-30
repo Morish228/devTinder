@@ -62,8 +62,11 @@ authRouter.post("/login",async(req,res)=>{
         }
         const token = user.getJWT();
         
-    
-        res.cookie("token",token)
+            
+            res.cookie("token", token, {
+            httpOnly: true,
+            sameSite: "lax",   // important
+        });
         return res.status(200).json({
             success:true,
             message:"logged in"
